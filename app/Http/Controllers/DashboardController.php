@@ -12,6 +12,8 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
+        Donasi::expireOverdue($user->id);
+
         // FORMATTER ANGKA RINGKAS (Rp 25,7 Jt / Rp 1,2 M) -- dipakai di kartu ringkasan
         $fmtRingkas = static function (float $n): string {
             $n = round($n);

@@ -81,9 +81,9 @@
                                     id="select-status"
                                     class="w-full h-[46px] px-4 rounded-xl bg-[#F8FAFA] border border-[#D9E2E1] text-sm focus:ring-2 focus:ring-[#135B59] focus:border-[#135B59] focus:outline-none appearance-none cursor-pointer">
                                 <option value="semua" {{ request('status', 'semua') === 'semua' ? 'selected' : '' }}>{{ __('Semua Status') }}</option>
-                                <option value="berhasil" {{ request('status') === 'berhasil' ? 'selected' : '' }}>{{ __('Berhasil') }}</option>
                                 <option value="diproses" {{ request('status') === 'diproses' ? 'selected' : '' }}>{{ __('Diproses') }}</option>
                                 <option value="ditolak" {{ request('status') === 'ditolak' ? 'selected' : '' }}>{{ __('Ditolak') }}</option>
+                                <option value="berhasil" {{ request('status') === 'berhasil' ? 'selected' : '' }}>{{ __('Berhasil') }}</option>
                             </select>
                         </div>
 
@@ -110,7 +110,7 @@
                 {{-- Header kolom --}}
                 <div class="grid grid-cols-[160px_1fr_160px_140px_64px] gap-0 px-6 py-3.5 border-b border-gray-100 bg-[#FAFAFA]">
                     <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{{ __('TANGGAL') }}</span>
-                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{{ __('NAMA CAMPAIGN') }}</span>
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{{ __('NAMA KAMPANYE') }}</span>
                     <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{{ __('NOMINAL') }}</span>
                     <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">{{ __('STATUS') }}</span>
                     <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider text-right">{{ __('AKSI') }}</span>

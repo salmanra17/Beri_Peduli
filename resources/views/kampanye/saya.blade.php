@@ -14,9 +14,9 @@
 
         $tabs = [
             'all' => ['label' => __('Semua'), 'count' => $counts['semua'], 'active' => $statusFilter === null],
+            'menunggu' => ['label' => __('Menunggu Verifikasi'), 'count' => $counts['menunggu'], 'active' => $statusFilter === 'menunggu'],
             'berjalan' => ['label' => __('Sedang Berjalan'), 'count' => $counts['berjalan'], 'active' => $statusFilter === 'aktif'],
             'selesai' => ['label' => __('Selesai'), 'count' => $counts['selesai'], 'active' => $statusFilter === 'selesai'],
-            'menunggu' => ['label' => __('Menunggu Verifikasi'), 'count' => $counts['menunggu'], 'active' => $statusFilter === 'menunggu'],
         ];
 
         $currentSearch = request('search');
@@ -81,7 +81,7 @@
         <div>
 
             <label for="search" class="block text-[13px] font-semibold text-[#64748B] mb-2">
-                {{ __('Cari Campaign') }}
+                {{ __('Cari Kampanye') }}
             </label>
 
             <div class="relative">
@@ -99,7 +99,7 @@
                     name="search"
                     id="search"
                     value="{{ $currentSearch }}"
-                    placeholder="{{ __('Masukkan nama campaign...') }}"
+                    placeholder="{{ __('Masukkan nama kampanye...') }}"
                     class="w-full h-[42px] pl-11 pr-4 rounded-xl border border-[#E5E5E5] text-sm focus:ring-2 focus:ring-[#135B59] focus:border-[#135B59] focus:outline-none">
 
             </div>
@@ -120,9 +120,9 @@
                 class="w-full h-[42px] px-4 rounded-xl border border-[#E5E5E5] text-sm focus:ring-2 focus:ring-[#135B59] focus:border-[#135B59] focus:outline-none">
 
                 <option value="" {{ $statusFilter === null ? 'selected' : '' }}>{{ __('Semua Status') }}</option>
+                <option value="menunggu" {{ $statusFilter === 'menunggu' ? 'selected' : '' }}>{{ __('Menunggu Verifikasi') }}</option>
                 <option value="berjalan" {{ $statusFilter === 'aktif' ? 'selected' : '' }}>{{ __('Sedang Berjalan') }}</option>
                 <option value="selesai" {{ $statusFilter === 'selesai' ? 'selected' : '' }}>{{ __('Selesai') }}</option>
-                <option value="menunggu" {{ $statusFilter === 'menunggu' ? 'selected' : '' }}>{{ __('Menunggu Verifikasi') }}</option>
 
             </select>
 

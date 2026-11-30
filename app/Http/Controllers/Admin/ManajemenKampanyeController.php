@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kampanye;
 use App\Models\Komentar;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ManajemenKampanyeController extends Controller
@@ -49,9 +50,15 @@ class ManajemenKampanyeController extends Controller
         ));
     }
 
-    public function destroy(string $id)
+    public function destroy(string $id): RedirectResponse
     {
         $kampanye = Kampanye::findOrFail($id);
+
+        if (in_array($kampanye->status, ['aktif', 'selesai'])) {
+            return redirect()
+                ->back()
+                ->with('error', 'Kampanye dengan status aktif atau selesai tidak dapat dihapus demi menjaga integritas data donasi.');
+        }
 
         Komentar::where('kampanye_id', $kampanye->id)->delete();
 

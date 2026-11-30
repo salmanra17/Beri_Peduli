@@ -386,7 +386,7 @@ setTimeout(tutupNotif, 10000);
 
                             <p class="text-lg font-bold">
 
-                                {{ $kampanye->donasis->count() }}
+                                {{ $kampanye->total_donatur }}
 
                             </p>
 

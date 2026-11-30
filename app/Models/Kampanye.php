@@ -52,6 +52,21 @@ class Kampanye extends Model
         return $this->hasMany(Donasi::class);
     }
 
+    public function donasiBerhasil()
+    {
+        return $this->hasMany(Donasi::class)->where('status_pembayaran', 'berhasil');
+    }
+
+    /**
+     * Total donatur dihitung dari donasi yang sudah berhasil dibayar.
+     */
+    public function getTotalDonaturAttribute(): int
+    {
+        return $this->relationLoaded('donasis')
+            ? $this->donasis->where('status_pembayaran', 'berhasil')->count()
+            : $this->donasis()->where('status_pembayaran', 'berhasil')->count();
+    }
+
     public function komentars()
     {
         return $this->hasMany(Komentar::class);

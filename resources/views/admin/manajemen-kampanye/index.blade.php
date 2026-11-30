@@ -51,21 +51,21 @@
            class="{{ $status === null ? 'bg-[#134F4F] text-white border border-transparent' : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-50' }} inline-flex items-center justify-center w-[132px] py-2 rounded-full text-sm font-semibold transition">
             Semua ({{ $countSemua }})
         </a>
-        <a href="{{ route('admin.manajemen-kampanye.index', $tabParams('aktif')) }}"
-           class="{{ $status === 'aktif' ? 'bg-[#134F4F] text-white border border-transparent' : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-50' }} inline-flex items-center justify-center w-[132px] py-2 rounded-full text-sm font-semibold transition">
-            Aktif ({{ $countAktif }})
-        </a>
         <a href="{{ route('admin.manajemen-kampanye.index', $tabParams('menunggu')) }}"
            class="{{ $status === 'menunggu' ? 'bg-[#134F4F] text-white border border-transparent' : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-50' }} inline-flex items-center justify-center w-[132px] py-2 rounded-full text-sm font-semibold transition">
             Menunggu ({{ $countMenunggu }})
         </a>
-        <a href="{{ route('admin.manajemen-kampanye.index', $tabParams('ditolak')) }}"
-           class="{{ $status === 'ditolak' ? 'bg-[#134F4F] text-white border border-transparent' : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-50' }} inline-flex items-center justify-center w-[132px] py-2 rounded-full text-sm font-semibold transition">
-            Ditolak ({{ $countDitolak }})
+        <a href="{{ route('admin.manajemen-kampanye.index', $tabParams('aktif')) }}"
+           class="{{ $status === 'aktif' ? 'bg-[#134F4F] text-white border border-transparent' : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-50' }} inline-flex items-center justify-center w-[132px] py-2 rounded-full text-sm font-semibold transition">
+            Aktif ({{ $countAktif }})
         </a>
         <a href="{{ route('admin.manajemen-kampanye.index', $tabParams('selesai')) }}"
            class="{{ $status === 'selesai' ? 'bg-[#134F4F] text-white border border-transparent' : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-50' }} inline-flex items-center justify-center w-[132px] py-2 rounded-full text-sm font-semibold transition">
             Selesai ({{ $countSelesai }})
+        </a>
+        <a href="{{ route('admin.manajemen-kampanye.index', $tabParams('ditolak')) }}"
+           class="{{ $status === 'ditolak' ? 'bg-[#134F4F] text-white border border-transparent' : 'bg-white text-gray-500 border border-gray-200 hover:bg-gray-50' }} inline-flex items-center justify-center w-[132px] py-2 rounded-full text-sm font-semibold transition">
+            Ditolak ({{ $countDitolak }})
         </a>
     </div>
 
@@ -105,16 +105,10 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 text-center">
-                            @php
-                                $deleteMessage = match ($kampanye->status) {
-                                    'aktif' => 'Kampanye ini MASIH AKTIF dan mungkin sedang menerima donasi. Yakin ingin menghapusnya?',
-                                    'selesai' => 'Kampanye ini sudah SELESAI dengan sukses. Yakin ingin menghapusnya?',
-                                    default => 'Yakin ingin menghapus kampanye ini?',
-                                };
-                            @endphp
                             <div class="inline-flex items-center gap-2">
                                 <button type="button"
                                         onclick="document.getElementById('modal-kelola-{{ $kampanye->id }}').classList.remove('hidden'); document.getElementById('modal-kelola-{{ $kampanye->id }}').classList.add('flex');"
+                                        title="Lihat detail"
                                         class="inline-flex items-center justify-center rounded-lg border border-gray-200 p-2 text-gray-500 transition hover:bg-gray-50 hover:text-gray-700 cursor-pointer">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -123,19 +117,33 @@
                                     </svg>
                                 </button>
 
-                                <form action="{{ route('admin.manajemen-kampanye.hapus', $kampanye->id) }}" method="POST" class="inline-flex">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            onclick="return confirm({{ \Illuminate\Support\Js::from($deleteMessage) }})"
-                                            aria-label="Hapus kampanye"
-                                            class="inline-flex items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 transition hover:bg-red-50 cursor-pointer">
+                                @if (in_array($kampanye->status, ['aktif', 'selesai']))
+                                    <button type="button"
+                                            disabled
+                                            title="Kampanye berstatus {{ $kampanye->status }} tidak dapat dihapus demi menjaga integritas data donasi"
+                                            aria-label="Hapus kampanye dinonaktifkan"
+                                            class="inline-flex items-center justify-center rounded-lg border border-gray-200 p-2 text-gray-300 bg-gray-50 cursor-not-allowed">
                                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round"
                                                   d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/>
                                         </svg>
                                     </button>
-                                </form>
+                                @else
+                                    <form action="{{ route('admin.manajemen-kampanye.hapus', $kampanye->id) }}" method="POST" class="inline-flex">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                onclick="return confirm('Yakin ingin menghapus kampanye ini?')"
+                                                aria-label="Hapus kampanye"
+                                                title="Hapus kampanye"
+                                                class="inline-flex items-center justify-center rounded-lg border border-red-200 p-2 text-red-600 transition hover:bg-red-50 cursor-pointer">
+                                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                      d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
                         </td>
                     </tr>

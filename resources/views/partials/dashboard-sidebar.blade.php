@@ -48,9 +48,9 @@
 
             <a href="{{ route('kampanye.index') }}"
                class="flex items-center gap-3 rounded-xl text-gray-600 hover:bg-gray-50 px-3.5 py-2.5 text-sm font-medium">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M12 4.5v15m7.5-7.5h-15"/>
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4a2.6 2.6 0 0 0-4.4 1.84c0 2.2 2.6 4.3 4.4 5.66 1.8-1.36 4.4-3.46 4.4-5.66A2.6 2.6 0 0 0 12 4Z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 15h4.8c1.1 0 2.1.5 2.8 1.4l1.2 1.4c.6.7 1.5 1.1 2.4 1.1h3.8c1.7 0 3-1.3 3-3v-.3c0-1.2-.9-2.1-2.1-2.1H17"/>
                 </svg>
                 Galang Dana
             </a>

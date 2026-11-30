@@ -138,8 +138,8 @@
                                 <option value="semua" {{ request('status_laporan', 'semua') === 'semua' ? 'selected' : '' }}>{{ __('Semua Status') }}</option>
                                 <option value="belum" {{ request('status_laporan') === 'belum' ? 'selected' : '' }}>{{ __('Belum Dilaporkan') }}</option>
                                 <option value="menunggu" {{ request('status_laporan') === 'menunggu' ? 'selected' : '' }}>{{ __('Menunggu Review') }}</option>
-                                <option value="disetujui" {{ request('status_laporan') === 'disetujui' ? 'selected' : '' }}>{{ __('Terverifikasi') }}</option>
                                 <option value="ditolak" {{ request('status_laporan') === 'ditolak' ? 'selected' : '' }}>{{ __('Ditolak') }}</option>
+                                <option value="disetujui" {{ request('status_laporan') === 'disetujui' ? 'selected' : '' }}>{{ __('Terverifikasi') }}</option>
                             </select>
                         </div>
 

@@ -16,7 +16,7 @@ test('authenticated users can access riwayat penarikan page', function () {
     $response = $this->get(route('penarikan.index'));
     $response->assertOk();
     $response->assertSee('Riwayat Penarikan Dana');
-    $response->assertSee('NAMA CAMPAIGN');
+    $response->assertSee('NAMA KAMPANYE');
     $response->assertSee('Cari Transaksi');
 });
 

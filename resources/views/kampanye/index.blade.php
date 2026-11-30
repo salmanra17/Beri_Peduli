@@ -188,8 +188,8 @@
                                     {{-- TOMBOL --}}
                                     @if($kampanye->isSelesai())
 
-                                        <div class="mt-4 w-full bg-[#134F4F] text-white text-sm font-bold py-2.5 rounded-xl text-center">
-                                            {{ __('✓ Terkumpul & Selesai') }}
+                                        <div class="mt-4 w-full bg-gray-100 text-gray-600 text-sm font-bold py-2.5 rounded-xl text-center border border-gray-200 shadow-sm">
+                                            {{ __('Lihat Detail') }}
                                         </div>
 
                                     @else

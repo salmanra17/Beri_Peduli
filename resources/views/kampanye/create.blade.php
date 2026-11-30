@@ -463,14 +463,14 @@
                         
                         <div class="pb-2.5 border-b border-gray-100 mb-5">
                             <h4 class="text-[11px] font-bold text-gray-800 uppercase tracking-wider">
-                                {{ __('INFORMASI CAMPAIGN') }}
+                                {{ __('INFORMASI KAMPANYE') }}
                             </h4>
                         </div>
 
                         {{-- JUDUL CAMPAIGN --}}
                         <div class="mb-4">
                             <label for="input_judul" class="block text-xs font-semibold text-gray-700 mb-1.5">
-                                {{ __('Judul Campaign') }}
+                                {{ __('Judul Kampanye') }}
                             </label>
                             <input type="text" id="input_judul" name="judul"
                                    value="{{ old('judul') }}"

@@ -2,38 +2,205 @@
 
 @section('content')
 
-<main class="bg-[#f1f1f1]">
+<style>
+    @keyframes heroFloatSlow {
+        0%, 100% {
+            transform: translate3d(0, 0, 0);
+        }
+        50% {
+            transform: translate3d(0, -8px, 0);
+        }
+    }
+
+    @keyframes heroFadeUp {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 18px, 0);
+        }
+        to {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .hero-animate-in {
+            animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .hero-float-1 {
+            animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both,
+                       heroFloatSlow 6s ease-in-out 0.8s infinite;
+        }
+
+        .hero-float-2 {
+            animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both,
+                       heroFloatSlow 6.8s ease-in-out 1.4s infinite;
+        }
+
+        .hero-float-3 {
+            animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both,
+                       heroFloatSlow 6.4s ease-in-out 1.1s infinite;
+        }
+
+        .hero-float-4 {
+            animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both,
+                       heroFloatSlow 7.2s ease-in-out 1.7s infinite;
+        }
+
+        .hero-pillar-card:hover {
+            animation-play-state: paused;
+        }
+
+        html.js-reveal .scroll-reveal {
+            opacity: 0;
+            transform: translate3d(0, 22px, 0);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html.js-reveal .scroll-reveal.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+    }
+</style>
+
+<main class="bg-[#f1f1f1] overflow-x-clip">
 
 
     {{-- ================= HERO ================= --}}
 
-    <section class="flex min-h-[calc(100vh-64px)] flex-col justify-center items-center bg-[#f1f1f1] px-4 py-12 text-center lg:px-10">
+    <section id="tentang-hero" class="relative flex min-h-[calc(100vh-64px)] items-center overflow-hidden bg-gradient-to-b from-[#eef4f3] via-[#f4f7f6] to-[#f1f1f1] px-4 py-12 lg:px-10">
 
-        <div class="mx-auto max-w-[680px]">
+        {{-- DEKORASI LATAR: AMBIENT GLOW & PETA INDONESIA SAMAR --}}
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div id="hero-orb-teal"
+                 class="absolute -top-24 left-1/2 h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-[#105b59]/10 blur-3xl transition-transform duration-300 ease-out"></div>
+            <div id="hero-orb-gold"
+                 class="absolute bottom-4 left-1/2 h-[260px] w-[520px] -translate-x-1/2 rounded-full bg-[#fbbd32]/15 blur-3xl transition-transform duration-300 ease-out"></div>
+            <img src="{{ asset('images/home/indonesia-map.png') }}"
+                 alt=""
+                 class="absolute left-1/2 top-1/2 w-[780px] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-[0.07] select-none">
+        </div>
 
-            <span class="inline-block rounded-full bg-[#fbbd32] px-4 py-1 text-[11px] font-bold tracking-wider text-[#105b59] shadow-sm">
-                {{ __('MISI KEMANUSIAAN') }}
-            </span>
+        <div class="relative z-10 mx-auto grid w-full max-w-[1320px] items-center gap-8 lg:grid-cols-12 lg:gap-7">
 
-            <h1 class="mt-4 text-2xl font-bold text-[#105b59] sm:text-3xl lg:text-4xl">
-                {{ __('Tentang BeriPeduli') }}
-            </h1>
+            {{-- SISI KIRI HERO (2 KARTU INTERAKTIF) --}}
+            <div class="order-2 grid grid-cols-2 gap-3 sm:gap-4 lg:order-1 lg:col-span-3 lg:grid-cols-1 lg:gap-5">
 
-            <p class="mx-auto mt-3 max-w-[560px] text-sm leading-relaxed text-gray-600">
-                {{ __('Kami hadir untuk menjembatani kepedulian Anda dengan mereka yang membutuhkan, mulai dari bantuan medis, pendidikan, hingga kesejahteraan sosial. Melalui platform yang transparan, cepat, dan terpercaya, setiap bantuan Anda menjadi pilar kebangkitan bagi sesama.') }}
-            </p>
+                <button type="button"
+                        data-pillar="0"
+                        class="hero-pillar-card hero-float-1 group cursor-pointer rounded-2xl border border-white/80 bg-white/80 p-4 text-left shadow-lg shadow-[#105b59]/5 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-[#105b59]/30 hover:bg-white hover:shadow-xl hover:shadow-[#105b59]/10 focus:outline-none">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="pillar-icon flex h-9 w-9 items-center justify-center rounded-xl bg-[#D8F0EC] text-[#105b59] transition-colors duration-300 group-hover:bg-[#105b59] group-hover:text-white">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                            </svg>
+                        </div>
+                        <span class="rounded-full bg-[#fbbd32]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#105b59]">01</span>
+                    </div>
+                    <h3 class="mt-3 text-xs font-bold text-gray-800 sm:text-sm">
+                        {{ __('Kampanye Terverifikasi') }}
+                    </h3>
+                    <p class="mt-1 text-[11px] leading-relaxed text-gray-500 sm:text-xs">
+                        {{ __('Diperiksa admin sebelum tayang ke publik.') }}
+                    </p>
+                </button>
 
-            <div class="mt-6">
-                <a href="#visi-misi" id="learn-more-button"
-                    class="inline-flex items-center gap-2 rounded-full
-                    bg-[#105b59] px-6 py-2.5 text-sm font-semibold text-white shadow-md
-                    transition hover:bg-[#0c4a3d] hover:shadow-lg active:scale-95">
-                    {{ __('Pelajari Lebih Lanjut') }}
+                <button type="button"
+                        data-pillar="1"
+                        class="hero-pillar-card hero-float-2 group cursor-pointer rounded-2xl border border-white/80 bg-white/80 p-4 text-left shadow-lg shadow-[#105b59]/5 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-[#105b59]/30 hover:bg-white hover:shadow-xl hover:shadow-[#105b59]/10 focus:outline-none lg:ml-6">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="pillar-icon flex h-9 w-9 items-center justify-center rounded-xl bg-[#D8F0EC] text-[#105b59] transition-colors duration-300 group-hover:bg-[#105b59] group-hover:text-white">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
+                            </svg>
+                        </div>
+                        <span class="rounded-full bg-[#fbbd32]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#105b59]">02</span>
+                    </div>
+                    <h3 class="mt-3 text-xs font-bold text-gray-800 sm:text-sm">
+                        {{ __('Pembayaran Otomatis') }}
+                    </h3>
+                    <p class="mt-1 text-[11px] leading-relaxed text-gray-500 sm:text-xs">
+                        {{ __('VA & QRIS terkonfirmasi otomatis oleh sistem.') }}
+                    </p>
+                </button>
 
-                    <svg class="h-3.5 w-3.5 animate-bounce" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
-                    </svg>
-                </a>
+            </div>
+
+            {{-- TENGAH: HERO UTAMA --}}
+            <div class="hero-animate-in order-1 mx-auto max-w-[620px] text-center lg:order-2 lg:col-span-6">
+
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-[#fbbd32] px-4 py-1 text-[11px] font-bold tracking-wider text-[#105b59] shadow-sm">
+                    <span class="h-1.5 w-1.5 rounded-full bg-[#105b59] animate-pulse"></span>
+                    {{ __('MISI KEMANUSIAAN') }}
+                </span>
+
+                <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[#105b59] sm:text-4xl lg:text-[42px]">
+                    {{ __('Tentang BeriPeduli') }}
+                </h1>
+
+                <p class="mx-auto mt-3 max-w-[540px] text-sm leading-relaxed text-gray-600 sm:text-[15px]">
+                    {{ __('Kami hadir untuk menjembatani kepedulian Anda dengan mereka yang membutuhkan, mulai dari bantuan medis, pendidikan, hingga kesejahteraan sosial. Melalui platform yang transparan, cepat, dan terpercaya, setiap bantuan Anda menjadi pilar kebangkitan bagi sesama.') }}
+                </p>
+
+                <div class="mt-6">
+                    <a href="#visi-misi" id="learn-more-button"
+                        class="inline-flex items-center gap-2 rounded-full
+                        bg-[#105b59] px-7 py-3 text-sm font-semibold text-white shadow-md shadow-[#105b59]/20
+                        transition duration-300 hover:-translate-y-0.5 hover:bg-[#0c4a3d] hover:shadow-lg active:scale-95">
+                        {{ __('Pelajari Lebih Lanjut') }}
+
+                        <svg class="h-3.5 w-3.5 animate-bounce" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+                        </svg>
+                    </a>
+                </div>
+
+            </div>
+
+            {{-- SISI KANAN HERO (2 KARTU INTERAKTIF) --}}
+            <div class="order-3 grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-3 lg:grid-cols-1 lg:gap-5">
+
+                <button type="button"
+                        data-pillar="2"
+                        class="hero-pillar-card hero-float-3 group cursor-pointer rounded-2xl border border-white/80 bg-white/80 p-4 text-left shadow-lg shadow-[#105b59]/5 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-[#105b59]/30 hover:bg-white hover:shadow-xl hover:shadow-[#105b59]/10 focus:outline-none lg:mr-6">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="pillar-icon flex h-9 w-9 items-center justify-center rounded-xl bg-[#D8F0EC] text-[#105b59] transition-colors duration-300 group-hover:bg-[#105b59] group-hover:text-white">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                            </svg>
+                        </div>
+                        <span class="rounded-full bg-[#fbbd32]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#105b59]">03</span>
+                    </div>
+                    <h3 class="mt-3 text-xs font-bold text-gray-800 sm:text-sm">
+                        {{ __('Penarikan Aman') }}
+                    </h3>
+                    <p class="mt-1 text-[11px] leading-relaxed text-gray-500 sm:text-xs">
+                        {{ __('Dana dicairkan ke rekening resmi terverifikasi.') }}
+                    </p>
+                </button>
+
+                <button type="button"
+                        data-pillar="3"
+                        class="hero-pillar-card hero-float-4 group cursor-pointer rounded-2xl border border-white/80 bg-white/80 p-4 text-left shadow-lg shadow-[#105b59]/5 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-[#105b59]/30 hover:bg-white hover:shadow-xl hover:shadow-[#105b59]/10 focus:outline-none">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="pillar-icon flex h-9 w-9 items-center justify-center rounded-xl bg-[#D8F0EC] text-[#105b59] transition-colors duration-300 group-hover:bg-[#105b59] group-hover:text-white">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                            </svg>
+                        </div>
+                        <span class="rounded-full bg-[#fbbd32]/25 px-2.5 py-0.5 text-[11px] font-bold text-[#105b59]">04</span>
+                    </div>
+                    <h3 class="mt-3 text-xs font-bold text-gray-800 sm:text-sm">
+                        {{ __('Bukti Transparan') }}
+                    </h3>
+                    <p class="mt-1 text-[11px] leading-relaxed text-gray-500 sm:text-xs">
+                        {{ __('Dilengkapi struk donasi & dokumentasi penyaluran.') }}
+                    </p>
+                </button>
+
             </div>
 
         </div>
@@ -52,7 +219,7 @@
             <div class="grid gap-5 md:grid-cols-2">
 
                 {{-- VISI --}}
-                <article class="flex flex-col justify-between rounded-2xl bg-[#105b59] p-6 text-white shadow-md transition hover:shadow-lg">
+                <article class="scroll-reveal flex flex-col justify-between rounded-2xl bg-[#105b59] p-6 text-white shadow-md transition hover:shadow-lg">
 
                     <div>
                         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#fbbd32]">
@@ -74,7 +241,7 @@
                 </article>
 
                 {{-- MISI --}}
-                <article class="flex flex-col justify-between rounded-2xl bg-[#105b59] p-6 text-white shadow-md transition hover:shadow-lg">
+                <article class="scroll-reveal flex flex-col justify-between rounded-2xl bg-[#105b59] p-6 text-white shadow-md transition hover:shadow-lg" style="transition-delay: 80ms;">
 
                     <div>
                         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#fbbd32]">
@@ -141,7 +308,7 @@
             <div class="mt-6 grid gap-4 md:grid-cols-3">
 
                 {{-- TRANSPARANSI --}}
-                <article class="rounded-xl bg-white p-4 sm:p-5 shadow-xs border border-gray-100 transition hover:shadow-sm">
+                <article class="scroll-reveal rounded-xl bg-white p-4 sm:p-5 shadow-xs border border-gray-100 transition hover:-translate-y-0.5 hover:shadow-md">
 
                     <div class="mx-auto flex h-9 w-9 items-center justify-center rounded-lg bg-[#105b59]/10 text-[#105b59]">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -160,7 +327,7 @@
                 </article>
 
                 {{-- KECEPATAN --}}
-                <article class="rounded-xl bg-white p-4 sm:p-5 shadow-xs border border-gray-100 transition hover:shadow-sm">
+                <article class="scroll-reveal rounded-xl bg-white p-4 sm:p-5 shadow-xs border border-gray-100 transition hover:-translate-y-0.5 hover:shadow-md" style="transition-delay: 80ms;">
 
                     <div class="mx-auto flex h-9 w-9 items-center justify-center rounded-lg bg-[#105b59]/10 text-[#105b59]">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -179,7 +346,7 @@
                 </article>
 
                 {{-- KEPEDULIAN --}}
-                <article class="rounded-xl bg-white p-4 sm:p-5 shadow-xs border border-gray-100 transition hover:shadow-sm">
+                <article class="scroll-reveal rounded-xl bg-white p-4 sm:p-5 shadow-xs border border-gray-100 transition hover:-translate-y-0.5 hover:shadow-md" style="transition-delay: 160ms;">
 
                     <div class="mx-auto flex h-9 w-9 items-center justify-center rounded-lg bg-[#105b59]/10 text-[#105b59]">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -212,7 +379,7 @@
 
         <div class="mx-auto max-w-[1320px] px-4 lg:px-10">
 
-            <div class="rounded-xl bg-white px-5 py-7 text-center shadow-xs border border-gray-100 lg:px-8 lg:py-8">
+            <div class="scroll-reveal rounded-xl bg-white px-5 py-7 text-center shadow-xs border border-gray-100 lg:px-8 lg:py-8">
 
                 <h2 class="text-base sm:text-lg font-bold text-gray-800">
                     {{ __('Mari Menjadi Bagian dari Solusi') }}
@@ -252,6 +419,46 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 1. Parallax Halus pada Ornamen Latar Hero Saat Mouse Bergerak
+        const heroSection = document.getElementById('tentang-hero');
+        const orbTeal = document.getElementById('hero-orb-teal');
+        const orbGold = document.getElementById('hero-orb-gold');
+
+        if (heroSection && orbTeal && orbGold && !prefersReducedMotion) {
+            let parallaxFrame = null;
+            heroSection.addEventListener('mousemove', function (e) {
+                if (parallaxFrame) return;
+                parallaxFrame = requestAnimationFrame(() => {
+                    const rect = heroSection.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+
+                    orbTeal.style.transform = `translate3d(calc(-50% + ${x * 28}px), ${y * 20}px, 0)`;
+                    orbGold.style.transform = `translate3d(calc(-50% - ${x * 22}px), ${-y * 16}px, 0)`;
+                    parallaxFrame = null;
+                });
+            });
+        }
+
+        // 2. Animasi Scroll Reveal pada Section Visi & Misi, Nilai Inti, dan CTA
+        const revealEls = document.querySelectorAll('.scroll-reveal');
+        if (revealEls.length > 0 && 'IntersectionObserver' in window && !prefersReducedMotion) {
+            document.documentElement.classList.add('js-reveal');
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.14 });
+
+            revealEls.forEach((el) => observer.observe(el));
+        }
+
+        // 3. Smooth Scroll Tombol "Pelajari Lebih Lanjut"
         const button = document.getElementById('learn-more-button');
         const target = document.getElementById('visi-misi');
 
@@ -273,7 +480,10 @@
 
                 function step(now) {
                     const progress = Math.min((now - startTime) / duration, 1);
-                    window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+                    window.scrollTo({
+                        top: startY + distance * easeInOutCubic(progress),
+                        behavior: 'instant',
+                    });
 
                     if (progress < 1) {
                         requestAnimationFrame(step);

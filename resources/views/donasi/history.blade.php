@@ -4,6 +4,81 @@
 
 @section('content')
 
+    {{-- NOTIFIKASI SUKSES PEMBAYARAN DONASI (POPUP CELEBRATION) --}}
+    @if(session('donasi_berhasil'))
+    <div id="notif-sukses"
+         class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+
+        <div id="notif-card"
+             class="relative bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+
+            {{-- TOP GRADIENT STRIP --}}
+            <div class="h-2 bg-gradient-to-r from-[#134F4F] via-[#1d7a7a] to-[#D7A31B]"></div>
+
+            <div class="px-8 pt-8 pb-4 text-center">
+
+                {{-- IKON HATI --}}
+                <div class="w-20 h-20 rounded-full bg-[#D8F0EC] flex items-center justify-center mx-auto mb-5">
+                    <svg class="w-10 h-10 text-[#134F4F] animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-900 mb-1">{{ __('Donasi Berhasil!') }}</h2>
+                <p class="text-gray-500 text-sm mb-6">{{ __('Terima kasih atas kebaikan hatimu') }}</p>
+
+                {{-- DETAIL DONASI --}}
+                <div class="bg-[#F2FAF8] rounded-2xl p-5 mb-6 text-left space-y-3">
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">{{ __('Jumlah Donasi') }}</span>
+                        <span class="font-bold text-[#134F4F] text-lg">
+                            Rp {{ number_format(session('donasi_jumlah'), 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <div class="border-t border-[#D8F0EC]"></div>
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">{{ __('Metode Pembayaran') }}</span>
+                        <span class="font-semibold text-gray-800">{{ session('donasi_metode') }}</span>
+                    </div>
+
+                    <div class="border-t border-[#D8F0EC]"></div>
+
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-500">{{ __('Donasi sebagai') }}</span>
+                        <span class="font-semibold text-gray-800">
+                            {{ session('donasi_anonim') ? __('Hamba Allah (Anonim)') : (auth()->user()?->name ?? __('Orang Baik')) }}
+                        </span>
+                    </div>
+
+                </div>
+
+                {{-- TOMBOL AKSI --}}
+                <div class="space-y-3 pb-4">
+                    <button type="button"
+                            onclick="tutupNotif()"
+                            class="w-full bg-[#134F4F] text-white font-bold py-3.5 rounded-xl hover:bg-[#0c4a3d] transition-colors cursor-pointer shadow-sm">
+                        {{ __('Lihat Riwayat Donasi') }}
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function tutupNotif() {
+            const el = document.getElementById('notif-sukses');
+            if (el) el.remove();
+        }
+    </script>
+    @endif
+
     <main class="flex-1 min-w-0 bg-[#F1F1F1]">
 
         <div class="max-w-[1100px] mx-auto px-6 lg:px-8 pt-9 pb-24">
@@ -118,6 +193,21 @@
 
                         {{-- Status badge --}}
                         <div>
+                            @php
+                                $paymentData = [
+                                    'id' => $donasi->id,
+                                    'order_id' => $donasi->midtrans_order_id ?: ('BP-DON-' . str_pad($donasi->id, 6, '0', STR_PAD_LEFT)),
+                                    'nominal_formatted' => 'Rp ' . number_format($donasi->jumlah_donasi, 0, ',', '.'),
+                                    'nominal_raw' => (int) $donasi->jumlah_donasi,
+                                    'metode' => $donasi->metode_pembayaran ?: 'Virtual Account',
+                                    'va_number' => $donasi->midtrans_va_number,
+                                    'bill_code' => $donasi->midtrans_bill_code,
+                                    'qr_url' => $donasi->midtrans_qr_url,
+                                    'payment_url' => $donasi->midtrans_payment_url,
+                                    'expires_at' => $donasi->created_at->copy()->addHours(24)->toIso8601String(),
+                                ];
+                            @endphp
+
                             @if ($donasi->status_pembayaran === 'berhasil')
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold bg-[#EAF3F2] text-[#135B59] border border-[#C5DDD9]">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -126,12 +216,15 @@
                                     {{ __('BERHASIL') }}
                                 </span>
                             @elseif ($donasi->status_pembayaran === 'menunggu' || $donasi->status_pembayaran === 'pending')
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                <button type="button"
+                                        onclick='openPaymentModal(@json($paymentData))'
+                                        title="{{ __('Klik untuk lihat instruksi pembayaran') }}"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
                                     </svg>
                                     {{ __('MENUNGGU') }}
-                                </span>
+                                </button>
                             @else
                                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold bg-red-50 text-red-600 border border-red-200">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
@@ -142,7 +235,7 @@
                             @endif
                         </div>
 
-                        {{-- Aksi: Buka Pop-up Struk Bukti Donasi --}}
+                        {{-- Aksi: Buka Pop-up Struk Bukti Donasi / Instruksi Pembayaran --}}
                         <div class="flex justify-end">
                             @php
                                 $strukData = [
@@ -157,15 +250,28 @@
                                     'pesan' => $donasi->pesan ?: null,
                                 ];
                             @endphp
-                            <button type="button"
-                               onclick='openStrukModal(@json($strukData))'
-                               title="{{ __('Lihat Struk Bukti Donasi') }}"
-                               class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-[#135B59] hover:bg-[#E4EEEE] transition-colors cursor-pointer">
-                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                          d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
-                                </svg>
-                            </button>
+
+                            @if ($donasi->status_pembayaran === 'menunggu' || $donasi->status_pembayaran === 'pending')
+                                <button type="button"
+                                   onclick='openPaymentModal(@json($paymentData))'
+                                   title="{{ __('Lihat Instruksi Pembayaran') }}"
+                                   class="w-9 h-9 rounded-lg flex items-center justify-center text-amber-600 hover:text-amber-700 hover:bg-amber-100/70 transition-colors cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+                                    </svg>
+                                </button>
+                            @else
+                                <button type="button"
+                                   onclick='openStrukModal(@json($strukData))'
+                                   title="{{ __('Lihat Struk Bukti Donasi') }}"
+                                   class="w-9 h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-[#135B59] hover:bg-[#E4EEEE] transition-colors cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                              d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/>
+                                    </svg>
+                                </button>
+                            @endif
                         </div>
 
                     </div>
@@ -446,6 +552,168 @@
 
     </div>
 
+    {{-- ==================== MODAL POP-UP INSTRUKSI PEMBAYARAN (POP UP BELUM BAYAR) ==================== --}}
+    <div id="modal-instruksi-pembayaran"
+         class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6"
+         role="dialog" aria-modal="true" aria-labelledby="modal-payment-title">
+
+        {{-- Backdrop --}}
+        <div class="fixed inset-0 bg-black/40 backdrop-blur-sm" onclick="closePaymentModal()"></div>
+
+        {{-- Pop-up Card Container --}}
+        <div class="relative bg-white w-full rounded-3xl shadow-2xl p-6 sm:p-8 border border-gray-100 animate-in fade-in zoom-in-95 duration-150 mx-auto z-10 max-h-[calc(100vh-2.5rem)] overflow-y-auto"
+             style="max-width: 480px; width: 100%;">
+
+            {{-- Header Modal Pop-up --}}
+            <div class="flex items-center gap-3.5 mb-5">
+                <div class="w-12 h-12 rounded-2xl bg-[#D8F0EC] text-[#134F4F] flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h3 id="modal-payment-title" class="text-xl font-bold text-gray-900 truncate">{{ __('Instruksi Pembayaran') }}</h3>
+                    <p class="text-xs text-gray-500 mt-0.5 truncate">{{ __('Selesaikan donasi Anda sebelum batas waktu') }}</p>
+                </div>
+                {{-- Close Button di Kanan Atas --}}
+                <button type="button"
+                        onclick="closePaymentModal()"
+                        aria-label="{{ __('Tutup') }}"
+                        class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors cursor-pointer flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            {{-- Countdown Timer Batas Pembayaran (24 Jam) --}}
+            <div class="mb-4 bg-amber-50/90 border border-amber-200/90 rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3 text-xs text-amber-950 shadow-xs">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-4 h-4 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="font-bold text-gray-900 text-xs sm:text-[13px] truncate">{{ __('Sisa Waktu Pembayaran') }}</p>
+                        <p class="text-[11px] text-amber-800/90 truncate">{{ __('Batas pembayaran maks. 24 jam') }}</p>
+                    </div>
+                </div>
+                <div class="flex-shrink-0 text-right">
+                    <span id="modal-pay-timer" class="font-mono text-sm sm:text-base font-extrabold text-amber-900 bg-white px-2.5 py-1 rounded-xl border border-amber-200 shadow-xs inline-block">23:59:59</span>
+                </div>
+            </div>
+
+            {{-- Box Info Detail Pembayaran --}}
+            <div class="bg-[#F2FAF8] border border-[#d2ebe4] rounded-2xl p-5 space-y-4">
+
+                {{-- Baris: Total Nominal --}}
+                <div class="flex items-center justify-between pb-3 border-b border-[#d2ebe4]">
+                    <div>
+                        <p class="text-xs text-gray-500 font-medium">{{ __('Total Donasi') }}</p>
+                        <p id="modal-pay-nominal" class="text-2xl font-extrabold text-[#134F4F] mt-0.5">
+                            Rp0
+                        </p>
+                    </div>
+                    <button type="button" onclick="salinNominalModal(this)"
+                            class="px-3 py-1.5 rounded-lg bg-white border border-[#134F4F]/30 hover:bg-[#134F4F] hover:text-white text-xs font-semibold text-[#134F4F] transition-colors cursor-pointer flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        <span>{{ __('Salin') }}</span>
+                    </button>
+                </div>
+
+                {{-- Baris: Metode Pembayaran --}}
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-gray-500 font-medium">{{ __('Metode Pilihan') }}</span>
+                    <span id="modal-pay-metode" class="font-bold text-gray-800 bg-white px-2.5 py-1 rounded-md border border-gray-200">
+                        -
+                    </span>
+                </div>
+
+                {{-- Virtual Account (Jika ada) --}}
+                <div id="section-va" class="bg-white rounded-xl p-4 border border-gray-200">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <p class="text-xs text-gray-500 font-semibold">{{ __('Nomor Virtual Account') }}</p>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Cek Otomatis</span>
+                    </div>
+                    <div class="flex items-center gap-2 mt-2 min-w-0">
+                        <span id="modal-pay-va" class="font-mono text-base font-extrabold text-gray-900 tracking-wider select-all break-all min-w-0 flex-1">
+                            -
+                        </span>
+                        <button type="button" onclick="salinVaModal(this)"
+                                class="px-3 py-1.5 rounded-lg bg-[#134F4F] text-white hover:bg-[#0c4444] text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 flex-shrink-0">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            <span>{{ __('Salin VA') }}</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-gray-400 mt-2">
+                        {{ __('Nama Akun: BeriPeduli / Merchant Midtrans') }}
+                    </p>
+                </div>
+
+                {{-- Mandiri Bill Key & Biller Code --}}
+                <div id="section-mandiri" class="hidden bg-white rounded-xl p-4 border border-gray-200 space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs text-gray-500">{{ __('Kode Perusahaan (Biller Code)') }}</span>
+                            <button type="button" onclick="salinTeksText(currentPayData?.bill_code, this)" class="text-xs text-[#134F4F] font-bold hover:underline">Salin</button>
+                        </div>
+                        <span id="modal-pay-billcode" class="font-mono text-base font-bold text-gray-900">-</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs text-gray-500">{{ __('Nomor Pembayaran (Bill Key)') }}</span>
+                            <button type="button" onclick="salinTeksText(currentPayData?.va_number, this)" class="text-xs text-[#134F4F] font-bold hover:underline">Salin</button>
+                        </div>
+                        <span id="modal-pay-billkey" class="font-mono text-base font-bold text-gray-900 select-all">-</span>
+                    </div>
+                </div>
+
+                {{-- QRIS Image --}}
+                <div id="section-qris" class="hidden bg-white rounded-xl p-4 border border-gray-200 text-center">
+                    <p class="text-xs font-bold text-gray-700 mb-2">{{ __('Scan QRIS untuk Membayar') }}</p>
+                    <div class="w-44 h-44 mx-auto bg-gray-50 rounded-xl border border-gray-200 p-2 flex items-center justify-center">
+                        <img id="modal-pay-qr-img" src="" alt="QRIS Code" class="w-full h-full object-contain rounded-lg">
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2.5">
+                        {{ __('Buka aplikasi GoPay, OVO, DANA, BCA Mobile, atau aplikasi QRIS apa saja lalu scan kode di atas.') }}
+                    </p>
+                </div>
+
+                {{-- Snap Payment Link (jika e-wallet/redirect tanpa VA langsung) --}}
+                <div id="section-snap" class="hidden bg-white rounded-xl p-3.5 border border-gray-200 text-center">
+                    <a id="modal-pay-snap-link" href="#" target="_blank" class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#134F4F] hover:bg-[#0c4444] text-white text-xs font-bold transition shadow-xs">
+                        <span>{{ __('Buka Halaman Pembayaran') }}</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+                </div>
+
+                {{-- Order ID --}}
+                <div class="flex items-center justify-between text-[11px] text-gray-400 pt-1">
+                    <span>{{ __('Order ID') }}</span>
+                    <span id="modal-pay-orderid" class="font-mono select-all">-</span>
+                </div>
+
+            </div>
+
+            {{-- Alert Pembayaran Kedaluwarsa / Gagal --}}
+            <div id="modal-pay-expired-alert" class="hidden mt-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700 text-center">
+                {{ __('Batas waktu pembayaran 24 jam telah berakhir. Status donasi berubah menjadi GAGAL.') }}
+            </div>
+
+            {{-- Footer Teks Bantuan --}}
+            <div class="mt-4 text-center">
+                <p class="text-[11px] text-gray-400 flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>{{ __('Status pembayaran dicek otomatis oleh sistem') }}</span>
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
     {{-- STYLE KHUSUS PRINT CETAK STRUK (PASTI TEPAT 1 HALAMAN) --}}
     <style>
         @media print {
@@ -597,9 +865,175 @@
             document.body.style.overflow = prevOverflow || 'hidden';
         }
 
+        // ==================== INTERAKTIF MODAL POP-UP PEMBAYARAN ====================
+        let currentPayData = null;
+        let payCountdownInterval = null;
+        let modalPollingTimer = null;
+        let isCheckingModal = false;
+
+        function openPaymentModal(data) {
+            currentPayData = data;
+            const modal = document.getElementById('modal-instruksi-pembayaran');
+            if (!modal) return;
+
+            document.getElementById('modal-pay-nominal').textContent = data.nominal_formatted || 'Rp 0';
+            document.getElementById('modal-pay-metode').textContent = data.metode || '-';
+            document.getElementById('modal-pay-orderid').textContent = data.order_id || '-';
+
+            const secVa = document.getElementById('section-va');
+            const secMandiri = document.getElementById('section-mandiri');
+            const secQris = document.getElementById('section-qris');
+            const secSnap = document.getElementById('section-snap');
+
+            secVa.classList.add('hidden');
+            secMandiri.classList.add('hidden');
+            secQris.classList.add('hidden');
+            secSnap.classList.add('hidden');
+            const expiredAlert = document.getElementById('modal-pay-expired-alert');
+            if (expiredAlert) expiredAlert.classList.add('hidden');
+
+            if (data.bill_code) {
+                document.getElementById('modal-pay-billcode').textContent = data.bill_code;
+                document.getElementById('modal-pay-billkey').textContent = data.va_number || '-';
+                secMandiri.classList.remove('hidden');
+            } else if (data.va_number) {
+                document.getElementById('modal-pay-va').textContent = data.va_number;
+                secVa.classList.remove('hidden');
+            } else if (data.qr_url) {
+                document.getElementById('modal-pay-qr-img').src = data.qr_url;
+                secQris.classList.remove('hidden');
+            } else if (data.payment_url) {
+                document.getElementById('modal-pay-snap-link').href = data.payment_url;
+                secSnap.classList.remove('hidden');
+            } else {
+                document.getElementById('modal-pay-va').textContent = data.order_id || '-';
+                secVa.classList.remove('hidden');
+            }
+
+            startPayCountdown(data.expires_at);
+
+            // Mulai polling berkala setiap 3.5 detik untuk auto-detect saat pembayaran berhasil
+            if (modalPollingTimer) clearInterval(modalPollingTimer);
+            modalPollingTimer = setInterval(cekStatusModalOtomatis, 3500);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePaymentModal() {
+            if (payCountdownInterval) clearInterval(payCountdownInterval);
+            if (modalPollingTimer) clearInterval(modalPollingTimer);
+            const modal = document.getElementById('modal-instruksi-pembayaran');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        async function cekStatusModalOtomatis() {
+            if (!currentPayData || isCheckingModal) return;
+            isCheckingModal = true;
+
+            try {
+                const url = '/donasi/' + currentPayData.id + '/check-status?from=riwayat';
+                const res = await fetch(url, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                const data = await res.json();
+
+                if (data.status === 'berhasil') {
+                    if (modalPollingTimer) clearInterval(modalPollingTimer);
+                    window.location.href = data.redirect_url || window.location.href;
+                    return;
+                }
+
+                if (data.status === 'gagal') {
+                    if (modalPollingTimer) clearInterval(modalPollingTimer);
+                    if (payCountdownInterval) clearInterval(payCountdownInterval);
+                    const expiredAlert = document.getElementById('modal-pay-expired-alert');
+                    if (expiredAlert) {
+                        expiredAlert.textContent = data.message || '{{ __('Batas waktu pembayaran 24 jam telah berakhir. Status donasi berubah menjadi GAGAL.') }}';
+                        expiredAlert.classList.remove('hidden');
+                    }
+                    setTimeout(() => {
+                        window.location.href = data.redirect_url || window.location.href;
+                    }, 1800);
+                    return;
+                }
+            } catch (err) {
+                console.error('Error auto check status riwayat:', err);
+            } finally {
+                isCheckingModal = false;
+            }
+        }
+
+        function startPayCountdown(expiresAt) {
+            if (payCountdownInterval) clearInterval(payCountdownInterval);
+            const timerEl = document.getElementById('modal-pay-timer');
+            if (!timerEl) return;
+            timerEl.classList.remove('text-red-600');
+
+            const target = new Date(expiresAt).getTime();
+
+            function update() {
+                const diff = target - Date.now();
+                if (diff <= 0) {
+                    timerEl.textContent = '00:00:00';
+                    timerEl.classList.add('text-red-600');
+                    if (payCountdownInterval) clearInterval(payCountdownInterval);
+                    cekStatusModalOtomatis();
+                    return false;
+                }
+                const h = Math.floor(diff / (1000 * 60 * 60));
+                const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((diff % (1000 * 60)) / 1000);
+                const pad = (n) => String(n).padStart(2, '0');
+                timerEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+                return true;
+            }
+
+            if (update()) {
+                payCountdownInterval = setInterval(update, 1000);
+            }
+        }
+
+        function salinNominalModal(buttonEl) {
+            if (!currentPayData) return;
+            salinTeksText(String(currentPayData.nominal_raw || ''), buttonEl);
+        }
+
+        function salinVaModal(buttonEl) {
+            if (!currentPayData) return;
+            salinTeksText(String(currentPayData.va_number || ''), buttonEl);
+        }
+
+        function salinTeksText(text, buttonEl) {
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                const span = buttonEl.querySelector('span');
+                const orig = span ? span.textContent : buttonEl.textContent;
+                if (span) span.textContent = '{{ __('Tersalin!') }}';
+                else buttonEl.textContent = '{{ __('Tersalin!') }}';
+                setTimeout(() => {
+                    if (span) span.textContent = orig;
+                    else buttonEl.textContent = orig;
+                }, 1800);
+            }).catch(err => console.error('Gagal menyalin:', err));
+        }
+
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && modalStruk && !modalStruk.classList.contains('hidden')) {
-                closeStrukModal();
+            if (e.key === 'Escape') {
+                if (modalStruk && !modalStruk.classList.contains('hidden')) {
+                    closeStrukModal();
+                }
+                const payModal = document.getElementById('modal-instruksi-pembayaran');
+                if (payModal && !payModal.classList.contains('hidden')) {
+                    closePaymentModal();
+                }
             }
         });
     </script>

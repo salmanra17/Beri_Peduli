@@ -131,27 +131,47 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // buka halaman donasi
+    // Midtrans finish callback
+    Route::get('/donasi/finish', [DonasiController::class, 'finish'])
+        ->name('donasi.finish');
 
+    // buka halaman donasi
     Route::get('/donasi/{kampanye}', [DonasiController::class, 'create'])
+        ->whereNumber('kampanye')
         ->name('donasi.create');
 
-    // simpan donasi
-
+    // simpan donasi → buat transaksi Midtrans
     Route::post('/donasi', [DonasiController::class, 'store'])
         ->name('donasi.store');
 
-    // riwayat donasi
+    // halaman pembayaran Snap
+    Route::get('/donasi/payment/{donasi}', [DonasiController::class, 'payment'])
+        ->whereNumber('donasi')
+        ->name('donasi.payment');
 
+    // cek status pembayaran
+    Route::get('/donasi/{donasi}/check-status', [DonasiController::class, 'checkStatus'])
+        ->whereNumber('donasi')
+        ->name('donasi.check-status');
+
+    // simulasi instan berhasil (sandbox demo)
+    Route::post('/donasi/payment/{donasi}/simulate-success', [DonasiController::class, 'simulateSuccess'])
+        ->whereNumber('donasi')
+        ->name('donasi.simulate-success');
+
+    // riwayat donasi
     Route::get('/riwayat-donasi', [DonasiController::class, 'history'])
         ->name('donasi.history');
 
     // download laporan donasi
-
     Route::get('/riwayat-donasi/download', [DonasiController::class, 'downloadLaporan'])
         ->name('donasi.download');
 
 });
+
+// Midtrans payment notification webhook (tidak butuh auth/CSRF)
+Route::post('/midtrans/notification', [DonasiController::class, 'notification'])
+    ->name('midtrans.notification');
 
 // ================= PENARIKAN DANA =================
 

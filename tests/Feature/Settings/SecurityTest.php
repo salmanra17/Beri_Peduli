@@ -11,18 +11,18 @@ test('security settings page can be rendered', function () {
 
     $response = $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
-        ->get(route('security.edit'));
+        ->get(route('profile.security'));
 
     $response->assertOk();
 });
 
-test('security settings page requires password confirmation when enabled', function () {
+test('security settings page is accessible without password confirmation', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)
-        ->get(route('security.edit'));
+        ->get(route('profile.security'));
 
-    $response->assertRedirect(route('password.confirm'));
+    $response->assertOk();
 });
 
 test('security settings page renders without two factor when feature is disabled', function () {
@@ -32,9 +32,9 @@ test('security settings page renders without two factor when feature is disabled
 
     $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time()])
-        ->get(route('security.edit'))
+        ->get(route('profile.security'))
         ->assertOk()
-        ->assertSee('Update password')
+        ->assertSee('Ubah Password')
         ->assertDontSee('Manage your passkeys for passwordless sign-in')
         ->assertDontSee('Add a passkey to sign in without a password')
         ->assertDontSee('Two-factor authentication');

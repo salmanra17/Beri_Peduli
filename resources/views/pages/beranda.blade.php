@@ -116,76 +116,68 @@
 
             @foreach($kampanyeAktif as $kampanye)
 
+            <a href="{{ route('kampanye.show', $kampanye->id) }}" class="block h-full">
 
-            <a href="{{ route('kampanye.show',$kampanye->id) }}">
-
-
-                <article class="bg-white rounded-2xl p-3.5 shadow-sm hover:shadow-lg transition">
-
+                <article class="flex h-full flex-col bg-white rounded-2xl p-3.5 shadow-sm hover:shadow-lg transition">
 
                     <div class="relative overflow-hidden rounded-xl">
-
 
                         <img src="{{ asset('storage/'.$kampanye->gambar) }}"
                             class="w-full h-40 object-cover"
                             alt="{{ $kampanye->judul_tampil }}">
-
 
                         <span class="absolute top-3 left-3
                         bg-[#123F39]
                         text-white text-xs
                         px-3 py-1
                         rounded-full">
-
                             {{ __('Berlangsung') }}
-
                         </span>
-
 
                     </div>
 
-
-
-                    <div class="pt-3">
-
+                    <div class="flex flex-1 flex-col pt-3">
 
                         <h3 class="text-sm font-bold text-neutral-900">
                             {{ $kampanye->judul_tampil }}
                         </h3>
 
-
                         <p class="mt-1.5 text-xs text-neutral-600">
                             {{ Str::limit($kampanye->deskripsi_tampil, 90) }}
                         </p>
 
+                        <div class="mt-auto pt-3">
+                            <div class="border-t border-gray-100 pt-3">
 
+                                {{-- Terkumpul & Target --}}
+                                <div class="grid grid-cols-2 gap-2 items-end">
+                                    <div class="min-w-0">
+                                        <p class="text-[11px] text-gray-500">
+                                            {{ __('Terkumpul') }}
+                                        </p>
+                                        <p class="text-sm font-bold text-[#134F4F] truncate">
+                                            Rp {{ number_format($kampanye->dana_terkumpul, 0, ',', '.') }}
+                                        </p>
+                                    </div>
 
-                        <div class="border-t mt-3 pt-3 flex justify-between items-center">
+                                    <div class="min-w-0 text-right">
+                                        <p class="text-[11px] text-gray-500">
+                                            {{ __('Target') }}
+                                        </p>
+                                        <p class="text-xs font-semibold text-gray-700 truncate">
+                                            Rp {{ number_format($kampanye->target_dana, 0, ',', '.') }}
+                                        </p>
+                                    </div>
+                                </div>
 
-
-                            <span class="text-xs text-gray-500">
-                                {{ __('Donasi Terkumpul') }}
-                            </span>
-
-
-                            <span class="text-sm font-bold text-[#134F4F]">
-
-                                Rp {{ number_format($kampanye->dana_terkumpul,0,',','.') }}
-
-                            </span>
-
-
+                            </div>
                         </div>
-
 
                     </div>
 
-
                 </article>
 
-
             </a>
-
 
             @endforeach
 

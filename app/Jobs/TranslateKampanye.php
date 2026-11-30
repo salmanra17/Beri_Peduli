@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class TranslateKampanye implements ShouldQueue
 {
@@ -31,8 +32,17 @@ class TranslateKampanye implements ShouldQueue
             return;
         }
 
-        $judulEn = $this->translateWithGemini($this->kampanye->judul, $apiKey);
-        $deskripsiEn = $this->translateWithGemini($this->kampanye->deskripsi, $apiKey);
+        try {
+            $judulEn = $this->translateWithGemini($this->kampanye->judul, $apiKey);
+            $deskripsiEn = $this->translateWithGemini($this->kampanye->deskripsi, $apiKey);
+        } catch (Throwable $e) {
+            Log::warning('TranslateKampanye: translation skipped, Gemini API unreachable.', [
+                'kampanye_id' => $this->kampanye->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return;
+        }
 
         if ($judulEn || $deskripsiEn) {
             $this->kampanye->updateQuietly([
